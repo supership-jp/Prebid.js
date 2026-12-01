@@ -144,8 +144,8 @@ describe('ADG Analytics Adapter', () => {
   });
 
   afterEach(() => {
-    // disableAnalytics は _oldEnable にカスタム enable ラッパーを戻すため、
-    // 未有効化の状態で呼んでも以降のテストでラッパーが失われることはない。
+    // 基盤の disable は、enable で覚えた _oldEnable があるときだけ enableAnalytics を戻すため、
+    // 未有効化の状態で呼んでも以降のテストでカスタム enable ラッパーが失われることはない。
     adgAnalyticsAdapter.disableAnalytics();
     // disableAnalytics は replay 整合のため locals を保持するので、分離はここで明示的に行う。
     locals.reset();
@@ -657,7 +657,7 @@ describe('ADG Analytics Adapter', () => {
       expect(sentBodies()[1].events[0].type).to.equal('viewable');
     });
 
-    it('honors options.batchDelay', () => {
+    it('honors the batchDelay from the config file', () => {
       enable({ batchDelay: 3000 });
       runAuction();
       clock.tick(2999);
@@ -850,6 +850,20 @@ describe('ADG Analytics Adapter', () => {
       expect(locals.active).to.be.true;
       expect(locals.endpoint).to.equal(CUSTOM_ENDPOINT);
       expect(server.requests.filter((r) => r.url === CONFIG_URL)).to.have.lengthOf(1);
+    });
+
+    it('keeps the custom enable wrapper when disabled before it was ever enabled', () => {
+      // 一度も enable していない状態にする（基盤は enable のときに _oldEnable を覚える）。
+      delete adgAnalyticsAdapter._oldEnable;
+      adgAnalyticsAdapter.disableAnalytics();
+
+      // ラッパーが残っていれば、enable で設定ファイルを読み、送れる。
+      enable();
+      expect(locals.active).to.be.true;
+      expect(locals.configState).to.equal('ready');
+      runAuction();
+      clock.tick(BATCH_DELAY);
+      expect(sentEvents()[0].bidId).to.equal(ADG_BID_ID);
     });
   });
 });

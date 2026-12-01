@@ -711,8 +711,6 @@ adgAnalytics.enableAnalytics = enableAnalyticsWrapper;
 
 adgAnalytics.originDisableAnalytics = adgAnalytics.disableAnalytics;
 adgAnalytics.disableAnalytics = function () {
-  // 基盤の disable は enableAnalytics を素の実装へ差し戻すため、このラッパーを _oldEnable に戻して恒久的な喪失を防ぐ。
-  adgAnalytics._oldEnable = enableAnalyticsWrapper;
   // consent 変化時の disable→enable では、基盤の replay が flush 済みウォーターマークより後のイベントしか再送しない。
   // 進行中オークションの track 済みイベント（AUCTION_INIT 等）は再構築できないため、locals（auctions・registry・
   // 送信待ちの列・設定ファイルの内容）は保持する。

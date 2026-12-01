@@ -84,8 +84,8 @@ Events are queued and sent together:
 - When the page becomes hidden (`visibilitychange`) or is unloaded
   (`pagehide`), the queued events are sent immediately.
 
-Requests are sent with `navigator.sendBeacon()`; if it is unavailable the
-adapter falls back to an `ajax` POST with `keepalive`. The body is JSON sent as
+Requests are sent with `navigator.sendBeacon()`; if it is unavailable or
+returns `false`, the adapter falls back to an `ajax` POST with `keepalive`. The body is JSON sent as
 `text/plain` to avoid a CORS preflight. The send time in milliseconds is added
 to the endpoint URL as `t` (for example `?t=1794386087018`).
 
@@ -107,10 +107,10 @@ impossible to reproduce from the `bidId`.
 
 #### Known limitations
 
-- The `auctionEnd` event is a snapshot taken at `AUCTION_END`. Bid responses
-  that arrive after `AUCTION_END` are not included, because the core still emits
-  `BID_RESPONSE` for late responses that come in after the auction timeout.
-  Such bidders are reported with the status `timeout`.
+- The `auctionEnd` event is a snapshot taken at `AUCTION_END`. The core may
+  still emit `BID_RESPONSE` for a response that arrives after the auction
+  timeout, but it is not included in the event; that bidder is reported with
+  the status `timeout`.
 - If an ad unit has two or more AdGeneration bid requests (for example with
   different params), one event is sent per selected `bidId`, and they share the
   same bidder entry in `bidders`.
