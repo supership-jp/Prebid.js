@@ -3,7 +3,7 @@
 ```txt
 Module Name: AdGeneration Analytics Adapter
 Module Type: Analytics Adapter
-Maintainer:  ssp-dev@supership.jp
+Maintainer:  ssp-ope@supership.jp
 ```
 
 #### About
