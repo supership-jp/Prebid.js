@@ -615,7 +615,15 @@ function configLoaded(responseText) {
   }
   locals.configState = 'ready';
   logInfo(`${LOG_PREFIX}config loaded`, cfg);
-  // 届くまでにためたイベントを、受けた時刻のまま順に処理する。
+  // disable 中に届いたときは、ためたイベントを再 enable まで残す。今処理すると、送信待ちの列に積めないまま
+  // AUCTION_END で集計だけが消え、基盤の replay でも戻ってこない。
+  if (locals.active) dispatchPendingEvents();
+}
+
+/**
+ * 設定ファイルが届くまでにためたイベントを、受けた時刻のまま順に処理する。
+ */
+function dispatchPendingEvents() {
   const pending = locals.pendingEvents;
   locals.pendingEvents = [];
   pending.forEach(({ event, ts }) => dispatch(event, ts));
@@ -685,6 +693,9 @@ function enableAnalyticsWrapper(config) {
     } else {
       configFailed();
     }
+  } else if (locals.configState === 'ready' && locals.pendingEvents.length) {
+    // disable 中に設定ファイルが届いていたら、ためていたイベントをここで処理する（基盤の replay より前に、順番どおり）。
+    dispatchPendingEvents();
   }
   let baseConfig = config;
   if (options.sampling !== undefined) {

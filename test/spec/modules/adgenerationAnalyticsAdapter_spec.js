@@ -852,6 +852,28 @@ describe('ADG Analytics Adapter', () => {
       expect(server.requests.filter((r) => r.url === CONFIG_URL)).to.have.lengthOf(1);
     });
 
+    it('keeps events held for the config file when it arrives during a disable, and sends them after re-enabling', () => {
+      adgAnalyticsAdapter.enableAnalytics({ provider: PROVIDER_CODE, options: { configUrl: CONFIG_URL } });
+      const startedAt = Date.now();
+      runAuction();
+      adgAnalyticsAdapter.disableAnalytics();
+
+      // 設定ファイルが disable 中に届いても、ためたイベントは処理せずに残す。
+      respondConfig();
+      expect(locals.configState).to.equal('ready');
+      expect(locals.pendingEvents).to.have.lengthOf(5);
+      clock.tick(BATCH_DELAY);
+      expect(sendBeaconStub.called).to.be.false;
+
+      enable();
+      clock.tick(BATCH_DELAY);
+      const [event] = sentEvents();
+      expect(event.type).to.equal('auctionEnd');
+      expect(event.bidId).to.equal(ADG_BID_ID);
+      expect(event.ts).to.equal(startedAt);
+      expect(locals.pendingEvents).to.have.lengthOf(0);
+    });
+
     it('keeps the custom enable wrapper when disabled before it was ever enabled', () => {
       // 一度も enable していない状態にする（基盤は enable のときに _oldEnable を覚える）。
       delete adgAnalyticsAdapter._oldEnable;
