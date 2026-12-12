@@ -4,6 +4,8 @@ import adapterManager, { coppaDataHandler, gdprDataHandler, gppDataHandler, uspD
 import { EVENTS } from '../src/constants.js';
 import { ajax, fetch } from '../src/ajax.js';
 import { getRefererInfo } from '../src/refererDetection.js';
+import { activityParams } from '../src/activities/activityParams.js';
+import { MODULE_TYPE_ANALYTICS } from '../src/activities/modules.js';
 
 /**
  * @typedef {import('./adgenerationAnalyticsAdapter.d.ts').AdgenerationAnalyticsAdapterOptions} AdgenerationAnalyticsAdapterOptions
@@ -355,7 +357,7 @@ export function buildEnvelope() {
     v: PAYLOAD_VERSION,
     analyticsVersion: ANALYTICS_VERSION,
     pbjsVersion: '$prebid.version$',
-    page: getRefererInfo().page || window.location.href,
+    page: getRefererInfo(activityParams(MODULE_TYPE_ANALYTICS, PROVIDER_CODE)).page || window.location.href,
   };
   // the base drops whole pages at this rate, so the receiver can scale the counts back up
   if (locals.sampling !== undefined) envelope.sampling = locals.sampling;
